@@ -263,7 +263,8 @@ struct ldapoptions {
 	int			ldo_tls_impl;
    	int			ldo_tls_crlcheck;
 	int			ldo_tls_require_san;
-#define LDAP_LDO_TLS_NULLARG ,0,0,0,{0,0,0,0,0,0,0,0,0},0,0,0,0,0
+	char*		ldo_tls_peercn;
+#define LDAP_LDO_TLS_NULLARG ,0,0,0,{0,0,0,0,0,0,0,0,0},0,0,0,0,0,0
 #else
 #define LDAP_LDO_TLS_NULLARG
 #endif
