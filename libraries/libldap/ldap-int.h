@@ -320,6 +320,7 @@ struct ldapoptions {
    	int			ldo_tls_crlcheck;
 	int			ldo_tls_require_san;
 	char		*ldo_tls_pin_hashalg;
+	char		*ldo_tls_peercn;
 	struct berval	ldo_tls_pin;
 #define LDAP_LDO_TLS_NULLARG ,0,0,0,{0,0,0,0,0,0,0,0,0},0,0,0,0,0,0,{0,0}
 #else
