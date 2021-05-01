@@ -145,6 +145,10 @@ ldap_int_tls_destroy( struct ldapoptions *lo )
 		LDAP_FREE( lo->ldo_tls_pin.bv_val );
 	}
 	BER_BVZERO( &lo->ldo_tls_pin );
+	if ( lo->ldo_tls_peercn ) {
+		LDAP_FREE( lo->ldo_tls_peercn );
+		lo->ldo_tls_peercn = NULL;
+	}
 }
 
 /*
@@ -584,6 +588,7 @@ ldap_pvt_tls_config( LDAP *ld, int option, const char *arg )
 	case LDAP_OPT_X_TLS_DHFILE:
 	case LDAP_OPT_X_TLS_PEERKEY_HASH:
 	case LDAP_OPT_X_TLS_ECNAME:
+	case LDAP_OPT_X_TLS_PEER_CN:
 	case LDAP_OPT_X_TLS_CRLFILE:	/* GnuTLS only */
 		return ldap_pvt_tls_set_option( ld, option, (void *) arg );
 
@@ -833,7 +838,10 @@ ldap_pvt_tls_get_option( LDAP *ld, int option, void *arg )
 		}
 		break;
 	}
-
+	case LDAP_OPT_X_TLS_PEER_CN:
+		*(char **)arg = lo->ldo_tls_peercn ?
+			LDAP_STRDUP( lo->ldo_tls_peercn ) : NULL;
+		break;
 	default:
 		return -1;
 	}
@@ -1082,6 +1090,10 @@ ldap_pvt_tls_set_option( LDAP *ld, int option, void *arg )
 
 		return rc;
 	}
+	case LDAP_OPT_X_TLS_PEER_CN:
+		if ( lo->ldo_tls_peercn ) LDAP_FREE( lo->ldo_tls_peercn);
+		lo->ldo_tls_peercn = (arg && *(char *)arg) ? LDAP_STRDUP( (char *) arg ) : NULL;
+		break;
 	default:
 		return -1;
 	}
@@ -1331,7 +1343,15 @@ ldap_start_tls_s ( LDAP *ld,
 	}
 
 	if ( rc == LDAP_SUCCESS ) {
-		rc = ldap_int_tls_start( ld, ld->ld_defconn, NULL );
+		char * peercn = NULL;
+		ldap_pvt_tls_get_option(ld, LDAP_OPT_X_TLS_PEER_CN, &peercn);
+		if(peercn != NULL){
+			LDAPURLDesc desc;
+			desc.lud_host = peercn;
+			rc = ldap_int_tls_start( ld, ld->ld_defconn, &desc );
+			LDAP_FREE(peercn);
+		}else
+			rc = ldap_int_tls_start( ld, ld->ld_defconn, NULL );
 	}
 
 	return rc;
