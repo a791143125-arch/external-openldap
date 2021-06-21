@@ -792,6 +792,9 @@
 /* Define to 1 if you have the <winsock.h> header file. */
 #undef HAVE_WINSOCK_H
 
+/* Define to 1 if you have the <wspiapi.h> header file. */
+#undef HAVE_WSPIAPI_H
+
 /* Define to 1 if you have the `write' function. */
 #undef HAVE_WRITE
 
@@ -1105,9 +1108,10 @@
 /* define to snprintf routine */
 #undef snprintf
 
+#ifndef HAVE_WSPIAPI_H
 /* Define like ber_socklen_t if <sys/socket.h> does not define. */
 #undef socklen_t
-
+#endif
 /* Define to `signed int' if <sys/types.h> does not define. */
 #undef ssize_t
 
@@ -1166,6 +1170,10 @@
 
 #include "ac/assert.h"
 #include "ac/localize.h"
+
+#ifdef HAVE_WSPIAPI_H
+#include <wspiapi.h>
+#endif
 
 #endif /* _LDAP_PORTABLE_H */
 /* end of portable.h.post */

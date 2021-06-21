@@ -6731,7 +6731,7 @@ cygwin*)
 mingw* | pw32*)
   # Base MSYS/MinGW do not provide the 'file' command needed by
   # func_win32_libid shell function, so use a weaker test based on 'objdump'.
-  lt_cv_deplibs_check_method='file_magic file format pei*-i386(.*architecture: i386)?'
+  lt_cv_deplibs_check_method='file_magic file format (pei*-i386(.*architecture: i386)?|pe-x86-64)'
   lt_cv_file_magic_cmd='$OBJDUMP -f'
   ;;
 
@@ -13670,6 +13670,7 @@ for ac_header in \
 	termios.h		\
 	unistd.h		\
 	utime.h			\
+	wspiapi.h		\
 
 do :
   as_ac_Header=`$as_echo "ac_cv_header_$ac_header" | $as_tr_sh`
