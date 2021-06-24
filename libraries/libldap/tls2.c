@@ -331,7 +331,8 @@ update_flags( Sockbuf *sb, tls_session * ssl, int rc )
  *	  Do a select (using information from lber_pvt_sb_needs_{read,write}
  *		and call again.
  */
-
+int
+ldap_pvt_tls_check_hostname( LDAP *ld, void *s, const char *name_in );
 static int
 ldap_int_tls_connect( LDAP *ld, LDAPConn *conn, const char *host )
 {
