@@ -530,7 +530,8 @@ int ldap_int_client_controls( LDAP *ld, LDAPControl **ctrls )
 	LDAPControl *const *c;
 
 	assert( ld != NULL );
-	assert( LDAP_VALID( ld ) );
+	if(!LDAP_VALID( ld ))
+		return LDAP_CONNECT_ERROR;
 
 	if( ctrls == NULL ) {
 		/* use default client controls */
