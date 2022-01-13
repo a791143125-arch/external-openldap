@@ -63,10 +63,7 @@ Makefile
 /clients/tools/ldapurl
 /clients/tools/ldapvc
 /clients/tools/ldapwhoami
-/include/lber_types.h
-/include/ldap_config.h
 /include/ldap_features.h
-/include/portable.h
 libraries/libl*/*test
 libraries/libl*/*.pc
 libraries/libldap/testavl
