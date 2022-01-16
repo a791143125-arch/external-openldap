@@ -292,6 +292,7 @@ OPENLDAP_2.200
     ldap_pvt_gethostbyaddr_a;
     ldap_pvt_gethostbyname_a;
     ldap_pvt_gettime;
+    ldap_pvt_gettimeofday;
     ldap_pvt_hex_unescape;
     ldap_pvt_put_control;
     ldap_pvt_put_filter;
