@@ -102,6 +102,7 @@ OPENLDAP_2.200
     ber_pvt_sb_do_write;
     ber_pvt_sb_grow_buffer;
     ber_pvt_socket_set_nonblock;
+    ber_pvt_wsa_err2string;
     ber_read;
     ber_realloc;
     ber_remaining;
