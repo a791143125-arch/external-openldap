@@ -1,5 +1,5 @@
 /* include/portable.h.  Generated from portable.hin by configure.  */
-/* include/portable.hin.  Generated from configure.in by autoheader.  */
+/* include/portable.hin.  Generated from configure.ac by autoheader.  */
 
 
 /* begin of portable.h.pre */
@@ -59,7 +59,7 @@
 /* #undef CROSS_COMPILING */
 
 /* set to the number of arguments ctime_r() expects */
-#define CTIME_R_NARGS 2
+#cmakedefine CTIME_R_NARGS @CTIME_R_NARGS@
 
 /* define if toupper() requires islower() */
 /* #undef C_UPPER_LOWER */
@@ -71,13 +71,13 @@
 /* #undef ENABLE_SLAPI */
 
 /* defined to be the EXE extension */
-#define EXEEXT ""
+#cmakedefine EXEEXT "@EXEEXT@"
 
 /* set to the number of arguments gethostbyaddr_r() expects */
-#define GETHOSTBYADDR_R_NARGS 8
+#cmakedefine GETHOSTBYADDR_R_NARGS @GETHOSTBYADDR_R_NARGS@
 
 /* set to the number of arguments gethostbyname_r() expects */
-#define GETHOSTBYNAME_R_NARGS 6
+#cmakedefine GETHOSTBYNAME_R_NARGS @GETHOSTBYNAME_R_NARGS@
 
 /* Define to 1 if `TIOCGWINSZ' requires <sys/ioctl.h>. */
 #cmakedefine GWINSZ_IN_SYS_IOCTL 1
@@ -138,7 +138,7 @@
 
 /* Define to 1 if you have the <dirent.h> header file, and it defines `DIR'.
    */
-#define HAVE_DIRENT_H 1
+#cmakedefine HAVE_DIRENT_H 1
 
 /* Define to 1 if you have the <dlfcn.h> header file. */
 #cmakedefine HAVE_DLFCN_H 1
@@ -213,7 +213,7 @@
 #define HAVE_GETOPT 1
 
 /* Define to 1 if you have the <getopt.h> header file. */
-#define HAVE_GETOPT_H 1
+#cmakedefine HAVE_GETOPT_H 1
 
 /* Define to 1 if you have the `getpassphrase' function. */
 /* #undef HAVE_GETPASSPHRASE */
@@ -381,13 +381,13 @@
 /* #undef HAVE_NONPOSIX_STRERROR_R */
 
 /* if you have NT Event Log */
-/* #undef HAVE_NT_EVENT_LOG */
+#cmakedefine HAVE_NT_EVENT_LOG 1
 
 /* if you have NT Service Manager */
-/* #undef HAVE_NT_SERVICE_MANAGER */
+#cmakedefine HAVE_NT_SERVICE_MANAGER 1
 
 /* if you have NT Threads */
-/* #undef HAVE_NT_THREADS */
+#cmakedefine HAVE_NT_THREADS 1
 
 /* define if you have OpenSSL */
 /* #undef HAVE_OPENSSL */
@@ -417,25 +417,25 @@
 /* #undef HAVE_PSAP_H */
 
 /* define to pthreads API spec revision */
-#define HAVE_PTHREADS 10
+#cmakedefine HAVE_PTHREADS @HAVE_PTHREADS@
 
 /* define if you have pthread_detach function */
-#define HAVE_PTHREAD_DETACH 1
+#cmakedefine HAVE_PTHREAD_DETACH 1
 
 /* Define to 1 if you have the `pthread_getconcurrency' function. */
 #cmakedefine HAVE_PTHREAD_GETCONCURRENCY 1
 
 /* Define to 1 if you have the <pthread.h> header file. */
-#define HAVE_PTHREAD_H 1
+#cmakedefine HAVE_PTHREAD_H 1
 
 /* Define to 1 if you have the `pthread_kill' function. */
-#define HAVE_PTHREAD_KILL 1
+#cmakedefine HAVE_PTHREAD_KILL 1
 
 /* Define to 1 if you have the `pthread_kill_other_threads_np' function. */
 /* #undef HAVE_PTHREAD_KILL_OTHER_THREADS_NP */
 
 /* define if you have pthread_rwlock_destroy function */
-#define HAVE_PTHREAD_RWLOCK_DESTROY 1
+#cmakedefine HAVE_PTHREAD_RWLOCK_DESTROY 1
 
 /* Define to 1 if you have the `pthread_setconcurrency' function. */
 #cmakedefine HAVE_PTHREAD_SETCONCURRENCY 1
@@ -468,7 +468,7 @@
 #cmakedefine HAVE_RESOLV_H 1
 
 /* define if you have res_query() */
-#define HAVE_RES_QUERY 1
+#cmakedefine HAVE_RES_QUERY 1
 
 /* Define to 1 if you have the <sasl.h> header file. */
 /* #undef HAVE_SASL_H */
@@ -480,10 +480,10 @@
 /* #undef HAVE_SASL_VERSION */
 
 /* Define to 1 if you have the <sched.h> header file. */
-#define HAVE_SCHED_H 1
+#cmakedefine HAVE_SCHED_H 1
 
 /* Define to 1 if you have the `sched_yield' function. */
-#define HAVE_SCHED_YIELD 1
+#cmakedefine HAVE_SCHED_YIELD 1
 
 /* Define to 1 if you have the `send' function. */
 #cmakedefine HAVE_SEND 1
@@ -615,13 +615,13 @@
 #cmakedefine HAVE_STRUCT_MSGHDR_MSG_CONTROL 1
 
 /* Define to 1 if `pw_gecos' is a member of `struct passwd'. */
-#define HAVE_STRUCT_PASSWD_PW_GECOS 1
+#cmakedefine HAVE_STRUCT_PASSWD_PW_GECOS 1
 
 /* Define to 1 if `pw_passwd' is a member of `struct passwd'. */
-#define HAVE_STRUCT_PASSWD_PW_PASSWD 1
+#cmakedefine HAVE_STRUCT_PASSWD_PW_PASSWD 1
 
 /* Define to 1 if `st_blksize' is a member of `struct stat'. */
-#define HAVE_STRUCT_STAT_ST_BLKSIZE 1
+#cmakedefine HAVE_STRUCT_STAT_ST_BLKSIZE 1
 
 /* Define to 1 if `st_fstype' is a member of `struct stat'. */
 /* #undef HAVE_STRUCT_STAT_ST_FSTYPE */
@@ -689,7 +689,7 @@
 /* #undef HAVE_SYS_NDIR_H */
 
 /* Define to 1 if you have the <sys/param.h> header file. */
-#define HAVE_SYS_PARAM_H 1
+#cmakedefine HAVE_SYS_PARAM_H 1
 
 /* Define to 1 if you have the <sys/poll.h> header file. */
 #cmakedefine HAVE_SYS_POLL_H 1
@@ -764,7 +764,7 @@
 #define HAVE_TLS 1
 
 /* Define to 1 if you have the <unistd.h> header file. */
-#define HAVE_UNISTD_H 1
+#cmakedefine HAVE_UNISTD_H 1
 
 /* Define to 1 if you have the <utime.h> header file. */
 #define HAVE_UTIME_H 1
@@ -791,10 +791,10 @@
 #cmakedefine HAVE_WAITPID 1
 
 /* define if you have winsock */
-/* #undef HAVE_WINSOCK */
+#cmakedefine HAVE_WINSOCK 1
 
 /* define if you have winsock2 */
-/* #undef HAVE_WINSOCK2 */
+#cmakedefine HAVE_WINSOCK2 1
 
 /* Define to 1 if you have the <winsock2.h> header file. */
 #cmakedefine HAVE_WINSOCK2_H 1
@@ -812,7 +812,7 @@
 /* #undef HAVE_YIELDING_SELECT */
 
 /* Define to 1 if you have the `_vsnprintf' function. */
-/* #undef HAVE__VSNPRINTF */
+#cmakedefine HAVE__VSNPRINTF 1
 
 /* define to 32-bit or greater integer type */
 #cmakedefine LBER_INT_T @LBER_INT_T@
@@ -842,16 +842,16 @@
 /* #undef LDAP_LIBS_DYNAMIC */
 
 /* define to support PF_INET6 */
-#define LDAP_PF_INET6 1
+#cmakedefine LDAP_PF_INET6 1
 
 /* define to support PF_LOCAL */
-#define LDAP_PF_LOCAL 1
+#cmakedefine LDAP_PF_LOCAL 1
 
 /* define this to add SLAPI code */
 /* #undef LDAP_SLAPI */
 
 /* define this to add syslog code */
-#define LDAP_SYSLOG 1
+#cmakedefine LDAP_SYSLOG 1
 
 /* Version */
 #define LDAP_VENDOR_VERSION @OPENLDAP_VERSION@
@@ -905,13 +905,13 @@
 /* #undef REPLACE_BROKEN_YIELD */
 
 /* Define to the type of arg 1 for `select'. */
-#define SELECT_TYPE_ARG1 int
+#cmakedefine SELECT_TYPE_ARG1 @SELECT_TYPE_ARG1@
 
 /* Define to the type of args 2, 3 and 4 for `select'. */
-#define SELECT_TYPE_ARG234 (fd_set *)
+#cmakedefine SELECT_TYPE_ARG234 @SELECT_TYPE_ARG234@
 
 /* Define to the type of arg 5 for `select'. */
-#define SELECT_TYPE_ARG5 (struct timeval *)
+#cmakedefine SELECT_TYPE_ARG5 @SELECT_TYPE_ARG5@
 
 /* The size of `int', as computed by sizeof. */
 #cmakedefine SIZEOF_INT @SIZEOF_INT@
@@ -1073,7 +1073,7 @@
 /* #undef TM_IN_SYS_TIME */
 
 /* set to urandom device */
-#define URANDOM_DEVICE "/dev/urandom"
+#cmakedefine URANDOM_DEVICE "@URANDOM_DEVICE@"
 
 /* define to use OpenSSL BIGNUM for MP */
 /* #undef USE_MP_BIGNUM */
@@ -1100,7 +1100,7 @@
 #endif
 
 /* Define to the type of arg 3 for `accept'. */
-#define ber_socklen_t socklen_t
+#define ber_socklen_t int
 
 /* Define to `char *' if <sys/types.h> does not define. */
 #cmakedefine caddr_t @caddr_t@
