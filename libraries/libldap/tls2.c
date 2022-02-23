@@ -1325,8 +1325,17 @@ ldap_install_tls( LDAP *ld )
 	if ( ldap_tls_inplace( ld ) ) {
 		return LDAP_LOCAL_ERROR;
 	}
-
-	return ldap_int_tls_start( ld, ld->ld_defconn, NULL );
+	char * peercn = NULL;
+	int rc;
+	ldap_pvt_tls_get_option(ld, LDAP_OPT_X_TLS_PEER_CN, &peercn);
+	if(peercn != NULL){
+		LDAPURLDesc desc;
+		desc.lud_host = peercn;
+		rc = ldap_int_tls_start( ld, ld->ld_defconn, &desc );
+		LDAP_FREE(peercn);
+	}else
+		rc = ldap_int_tls_start( ld, ld->ld_defconn, NULL );
+	return rc;
 #endif
 }
 
