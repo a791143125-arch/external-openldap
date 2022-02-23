@@ -30,17 +30,26 @@ set(LBER_SOURCE_FILES
     memory.c
     options.c
     sockbuf.c
-    stdio.c
 )
 
 if(WIN32)
     list(APPEND LBER_SOURCE_FILES nt_err.c)
+else()
+    list(APPEND LBER_SOURCE_FILES stdio.c)
 endif()
 
 add_library(lber ${LBER_SOURCE_FILES})
 
+if(WIN32)
+    target_link_libraries(lber PRIVATE ws2_32)
+endif()
+
 if(BUILD_SHARED_LIBS)
-    set_target_properties(lber PROPERTIES VERSION ${OPENLDAP_SO_VERSION} SOVERSION ${OPENLDAP_SO_SOVERSION})
+    if(NOT WIN32)
+        set_target_properties(lber PROPERTIES VERSION ${OPENLDAP_SO_VERSION} SOVERSION ${OPENLDAP_SO_SOVERSION})
+    endif()
+
+    add_compile_definitions(LDAP_LIBS_DYNAMIC)
 endif()
 
 target_include_directories(lber
@@ -51,6 +60,8 @@ target_include_directories(lber
         .
         ${PROJECT_BINARY_DIR}
 )
+
+add_compile_definitions(LBER_LIBRARY)
 
 list(APPEND OPENLDAP_EXTRA_TARGETS lber)
 set(OPENLDAP_EXTRA_TARGETS ${OPENLDAP_EXTRA_TARGETS} PARENT_SCOPE)

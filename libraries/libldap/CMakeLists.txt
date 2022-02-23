@@ -77,7 +77,6 @@ set(LDAP_SOURCE_FILES
     sortctrl.c
     stctrl.c
     string.c
-    t61.c
     tavl.c
     thr_debug.c
     thr_nt.c
@@ -103,14 +102,23 @@ set(LDAP_SOURCE_FILES
 )
 
 add_library(ldap ${LDAP_SOURCE_FILES})
-target_link_libraries(ldap PRIVATE Threads::Threads ${MBEDTLS_LIBRARIES} ${OPENLDAP_EXTRA_TARGETS})
+target_link_libraries(ldap
+    PRIVATE Threads::Threads ${MBEDTLS_LIBRARIES}
+    PUBLIC ${OPENLDAP_EXTRA_TARGETS}
+)
 
 if(APPLE)
     target_link_libraries(ldap PRIVATE resolv)
+elseif(WIN32)
+    target_link_libraries(ldap PRIVATE ws2_32)
 endif()
 
 if(BUILD_SHARED_LIBS)
-    set_target_properties(ldap PROPERTIES VERSION ${OPENLDAP_SO_VERSION} SOVERSION ${OPENLDAP_SO_SOVERSION})
+    if(NOT WIN32)
+        set_target_properties(ldap PROPERTIES VERSION ${OPENLDAP_SO_VERSION} SOVERSION ${OPENLDAP_SO_SOVERSION})
+    endif()
+
+    add_compile_definitions(LDAP_LIBS_DYNAMIC)
 endif()
 
 target_include_directories(ldap
@@ -123,4 +131,5 @@ target_include_directories(ldap
         ${MBEDTLS_INCLUDE_DIRS}
 )
 
+add_compile_definitions(LDAP_LIBRARY)
 add_compile_definitions(LDAP_R_COMPILE)
