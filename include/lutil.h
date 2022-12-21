@@ -263,10 +263,13 @@ LDAP_LUTIL_V (ldap_pvt_thread_cond_t) started_event;
 #endif /* _LDAP_PVT_THREAD_H */
 
 /* macros are different between Windows and Mingw */
+#if defined(SERVICE_STATUS)
+// Not available on UWP
 #if defined(_WINSVC_H) || defined(_WINSVC_)
 LDAP_LUTIL_V (SERVICE_STATUS) lutil_ServiceStatus;
 LDAP_LUTIL_V (SERVICE_STATUS_HANDLE) hlutil_ServiceStatus;
 #endif /* _WINSVC_H */
+#endif
 
 LDAP_LUTIL_F (void)
 lutil_CommenceStartupProcessing( char *serverName, void (*stopper)(int)) ;
