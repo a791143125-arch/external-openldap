@@ -172,6 +172,8 @@ tlsm_ctx_init( struct ldapoptions *lo, struct ldaptls *lt, int is_server, char *
 	// TODO: parse options in lo and lt
 	int ret = mbedtls_ssl_config_defaults(ssl_config, is_server?MBEDTLS_SSL_IS_SERVER:MBEDTLS_SSL_IS_CLIENT, MBEDTLS_SSL_TRANSPORT_STREAM, MBEDTLS_SSL_PRESET_DEFAULT);
 
+// MBedtls v3 deprecated SSLv3, TLS1.0, TLS1.1
+#if MBEDTLS_VERSION_NUMBER < 0x03000000
 	if ( lo->ldo_tls_protocol_min ) {
 		int minor = MBEDTLS_SSL_MINOR_VERSION_0; // SSLv3.0 shall be avoided
 		switch (lo->ldo_tls_protocol_min) {
@@ -190,7 +192,7 @@ tlsm_ctx_init( struct ldapoptions *lo, struct ldaptls *lt, int is_server, char *
 				minor = MBEDTLS_SSL_MINOR_VERSION_3;
 				break;
 			case LDAP_OPT_X_TLS_PROTOCOL_TLS1_3:
-				Debug0 ( LDAP_DEBUG_ANY, "MbedTLS backend does not support TLSv1.3, keep minimum version to 1.2" );
+				Debug0 ( LDAP_DEBUG_ANY, "MbedTLSv2 backend does not support TLSv1.3, keep minimum version to 1.2" );
 				minor = MBEDTLS_SSL_MINOR_VERSION_3;
 				break;
 		}
@@ -199,7 +201,7 @@ tlsm_ctx_init( struct ldapoptions *lo, struct ldaptls *lt, int is_server, char *
 
 	if ( lo->ldo_tls_protocol_max ) {
 		int minor = MBEDTLS_SSL_MINOR_VERSION_3;
-		switch (lo->ldo_tls_protocol_min) {
+		switch (lo->ldo_tls_protocol_max) {
 			case LDAP_OPT_X_TLS_PROTOCOL_SSL2: // SSL2 not supported, set min to SSLv3
 			case LDAP_OPT_X_TLS_PROTOCOL_SSL3:
 				minor = MBEDTLS_SSL_MINOR_VERSION_0;
@@ -215,12 +217,54 @@ tlsm_ctx_init( struct ldapoptions *lo, struct ldaptls *lt, int is_server, char *
 				minor = MBEDTLS_SSL_MINOR_VERSION_3;
 				break;
 			case LDAP_OPT_X_TLS_PROTOCOL_TLS1_3:
-				Debug0 ( LDAP_DEBUG_ANY, "MbedTLS backend does not support TLSv1.3, keep maximum version to 1.2" );
+				Debug0 ( LDAP_DEBUG_ANY, "MbedTLSv2 backend does not support TLSv1.3, keep maximum version to 1.2" );
 				minor = MBEDTLS_SSL_MINOR_VERSION_3;
 				break;
 		}
-
+		mbedtls_ssl_conf_max_version ( ssl_config, MBEDTLS_SSL_MAJOR_VERSION_3, minor );
 	}
+#else /* MBEDTLS_VERSION_NUMBER < 0x03000000 : MBEDTLS version 3 and above: No SSLv3, TLSv1.0, TLSv1.1 */
+	if ( lo->ldo_tls_protocol_min ) {
+	 	mbedtls_ssl_protocol_version version = MBEDTLS_SSL_VERSION_TLS1_2; // TLSv1.2 is the lowest version available
+		switch (lo->ldo_tls_protocol_max) {
+			case LDAP_OPT_X_TLS_PROTOCOL_SSL2:
+			case LDAP_OPT_X_TLS_PROTOCOL_SSL3:
+			case LDAP_OPT_X_TLS_PROTOCOL_TLS1_0:
+			case LDAP_OPT_X_TLS_PROTOCOL_TLS1_1:
+				/* for all non supported version request, force TLSv1.2 */
+				Debug0 ( LDAP_DEBUG_ANY, "MbedTLSv3 backend does not support TLS version under 1.2, switch the minimum version requested to it" );
+			case LDAP_OPT_X_TLS_PROTOCOL_TLS1_2:
+			default:
+				version = MBEDTLS_SSL_VERSION_TLS1_2;
+				break;
+			case LDAP_OPT_X_TLS_PROTOCOL_TLS1_3:
+				version = MBEDTLS_SSL_VERSION_TLS1_3;
+				break;
+		}
+		mbedtls_ssl_conf_min_tls_version ( ssl_config, version );
+	}
+
+	if ( lo->ldo_tls_protocol_max ) {
+	 	mbedtls_ssl_protocol_version version = MBEDTLS_SSL_VERSION_TLS1_3;
+		switch (lo->ldo_tls_protocol_min) {
+			case LDAP_OPT_X_TLS_PROTOCOL_SSL2:
+			case LDAP_OPT_X_TLS_PROTOCOL_SSL3:
+			case LDAP_OPT_X_TLS_PROTOCOL_TLS1_0:
+			case LDAP_OPT_X_TLS_PROTOCOL_TLS1_1:
+				/* for all non supported version request, force TLSv1.2 */
+				Debug0 ( LDAP_DEBUG_ANY, "MbedTLSv3 backend does not support TLS version under 1.2, switch the maximum version requested to it" );
+			case LDAP_OPT_X_TLS_PROTOCOL_TLS1_2:
+			default:
+				version = MBEDTLS_SSL_VERSION_TLS1_2;
+				break;
+			case LDAP_OPT_X_TLS_PROTOCOL_TLS1_3:
+				version = MBEDTLS_SSL_VERSION_TLS1_3;
+				break;
+		}
+		mbedtls_ssl_conf_max_tls_version ( ssl_config, version );
+	}
+
+#endif /* MBEDTLS_VERSION_NUMBER < 0x03000000 */
 
 	if ( lo->ldo_tls_ciphersuite ) {
 		Debug1 (LDAP_DEBUG_ANY, "tlsm_ctx_init Cipher suite selection is not supported by MbedTLS backend, ignore setting %s\n", lt->lt_ciphersuite);
@@ -260,12 +304,20 @@ tlsm_ctx_init( struct ldapoptions *lo, struct ldaptls *lt, int is_server, char *
 	if (( lo->ldo_tls_certfile && lo->ldo_tls_keyfile ) ||
 		( lo->ldo_tls_cert.bv_val && lo->ldo_tls_key.bv_val )) {
 
+#if MBEDTLS_VERSION_NUMBER < 0x03000000
 		if ( lo->ldo_tls_key.bv_val ) {
 			ret = mbedtls_pk_parse_key(&ctx->own_cert_key, (unsigned char *)lo->ldo_tls_key.bv_val, lo->ldo_tls_key.bv_len, NULL, 0);
 		} else {
-
 			ret = mbedtls_pk_parse_keyfile(&ctx->own_cert_key, lt->lt_keyfile, NULL);
 		}
+#else /* MBEDTLS_VERSION_NUMBER < 0x03000000 */
+		if ( lo->ldo_tls_key.bv_val ) {
+			ret = mbedtls_pk_parse_key(&ctx->own_cert_key, (unsigned char *)lo->ldo_tls_key.bv_val, lo->ldo_tls_key.bv_len, NULL, 0, mbedtls_ctr_drbg_random, &ctx->ctr_drbg);
+		} else {
+			ret = mbedtls_pk_parse_keyfile(&ctx->own_cert_key, lt->lt_keyfile, NULL, mbedtls_ctr_drbg_random, &ctx->ctr_drbg);
+		}
+#endif /* MBEDTLS_VERSION_NUMBER < 0x03000000 */
+
 		if (ret != 0) {
 
 			return -1;
@@ -474,7 +526,11 @@ tlsm_session_chkhost( LDAP *ld, tls_session *sess, const char *name_in )
 		}
 	}
 
+#if MBEDTLS_VERSION_NUMBER < 0x03000000
 	if ( chkSAN && ( ret != LDAP_SUCCESS ) && ( x->ext_types & MBEDTLS_X509_EXT_SUBJECT_ALT_NAME ) ) {
+#else
+	if ( chkSAN && ( ret != LDAP_SUCCESS ) && ( mbedtls_x509_crt_has_ext_type(x, MBEDTLS_X509_EXT_SUBJECT_ALT_NAME ) != 0 ) ) {
+#endif
 		mbedtls_x509_sequence *SANs = (mbedtls_x509_sequence *)&x->subject_alt_names;
 		while ( SANs != NULL && ret != LDAP_SUCCESS ) {
 			gotSAN = 1;
@@ -586,10 +642,17 @@ tlsm_session_strength( tls_session *sess )
 {
 
 	tlsm_session *s = (tlsm_session *)sess;
+#if MBEDTLS_VERSION_NUMBER < 0x03000000
 	const mbedtls_ssl_ciphersuite_t *currentCipherSuite = mbedtls_ssl_ciphersuite_from_string( mbedtls_ssl_get_ciphersuite( &s->ssl_ctx ) );
 	if (currentCipherSuite == NULL) return 0;
 
 	return ( ( mbedtls_cipher_info_from_type( currentCipherSuite->cipher )->key_bitlen ) );
+#else /* MBEDTLS_VERSION_NUMBER < 0x03000000 */
+	const mbedtls_ssl_ciphersuite_t *currentCipherSuite = mbedtls_ssl_ciphersuite_from_id( mbedtls_ssl_get_ciphersuite_id_from_ssl( &s->ssl_ctx ) );
+	if (currentCipherSuite == NULL) return 0;
+
+	return ( ( mbedtls_ssl_ciphersuite_get_cipher_key_bitlen( currentCipherSuite ) ) );
+#endif /* MBEDTLS_VERSION_NUMBER < 0x03000000 */
 }
 
 static int
@@ -613,13 +676,21 @@ tlsm_session_endpoint( tls_session *sess, struct berval *buf, int is_server )
 	} else {
 	       	cert = mbedtls_ssl_get_peer_cert( &s->ssl_ctx );
 	}
+#if MBEDTLS_VERSION_NUMBER < 0x03000000
 	mbedtls_md_type_t mdt = cert->sig_md;
+#else
+	mbedtls_md_type_t mdt;
+	mbedtls_pk_type_t pk;
+	mbedtls_oid_get_sig_alg(&(cert->sig_oid), &mdt, &pk);
+#endif
 
 	/* RFC 5929 */
 	switch (mdt) {
 		case MBEDTLS_MD_NONE:
+#if MBEDTLS_VERSION_NUMBER < 0x03000000
 		case MBEDTLS_MD_MD2:
 		case MBEDTLS_MD_MD4:
+#endif
 		case MBEDTLS_MD_MD5:
 		case MBEDTLS_MD_SHA1:
 			mdt = MBEDTLS_MD_SHA256;
