@@ -26,73 +26,83 @@
 #  MBEDTLS_INCLUDE_DIRS - the mbedTLS include directory
 #  MBEDTLS_LIBRARIES - The libraries needed to use mbedTLS
 
-include(CMakePushCheckState)
-include(CheckIncludeFile)
-include(CheckCSourceCompiles)
-include(CheckSymbolExists)
+if(TARGET mbedtls)
+
+	# We are building mbedTLS, we have DTLS-SRTP support
+	set(DTLS_SRTP_AVAILABLE ON)
+	set(MBEDTLS_LIBRARIES mbedtls mbedx509 mbedcrypto)
+	get_target_property(MBEDTLS_INCLUDE_DIRS mbedtls INTERFACE_INCLUDE_DIRECTORIES)
+
+else()
+
+	include(CMakePushCheckState)
+	include(CheckIncludeFile)
+	include(CheckCSourceCompiles)
+	include(CheckSymbolExists)
 
 
-find_path(MBEDTLS_INCLUDE_DIRS
-	NAMES mbedtls/ssl.h
-	PATH_SUFFIXES include
-)
+	find_path(MBEDTLS_INCLUDE_DIRS
+		NAMES mbedtls/ssl.h
+		PATH_SUFFIXES include
+	)
 
-# find the three mbedtls library
-find_library(MBEDTLS_LIBRARY
-	NAMES mbedtls
-)
+	# find the three mbedtls library
+	find_library(MBEDTLS_LIBRARY
+		NAMES mbedtls
+	)
 
-find_library(MBEDX509_LIBRARY
-	NAMES mbedx509
-)
+	find_library(MBEDX509_LIBRARY
+		NAMES mbedx509
+	)
 
-find_library(MBEDCRYPTO_LIBRARY
-	NAMES mbedcrypto
-)
+	find_library(MBEDCRYPTO_LIBRARY
+		NAMES mbedcrypto
+	)
 
-cmake_push_check_state(RESET)
-set(CMAKE_REQUIRED_INCLUDES ${MBEDTLS_INCLUDE_DIRS} ${CMAKE_REQUIRED_INCLUDES_${BUILD_TYPE}})
-list(APPEND CMAKE_REQUIRED_LIBRARIES ${MBEDTLS_LIBRARY} ${MBEDX509_LIBRARY} ${MBEDCRYPTO_LIBRARY})
+	cmake_push_check_state(RESET)
+	set(CMAKE_REQUIRED_INCLUDES ${MBEDTLS_INCLUDE_DIRS} ${CMAKE_REQUIRED_INCLUDES_${BUILD_TYPE}})
+	list(APPEND CMAKE_REQUIRED_LIBRARIES ${MBEDTLS_LIBRARY} ${MBEDX509_LIBRARY} ${MBEDCRYPTO_LIBRARY})
 
-# check we have a mbedTLS version 2 or above(all functions are prefixed mbedtls_)
-if(MBEDTLS_LIBRARY AND MBEDX509_LIBRARY AND MBEDCRYPTO_LIBRARY)
-	check_symbol_exists(mbedtls_ssl_init "mbedtls/ssl.h" MBEDTLS_V2)
-  if(NOT MBEDTLS_V2)
-    message ("MESSAGE: NO MBEDTLS_V2")
-    message ("MESSAGE: MBEDTLS_LIBRARY=" ${MBEDTLS_LIBRARY})
-    message ("MESSAGE: MBEDX509_LIBRARY=" ${MBEDX509_LIBRARY})
-    message ("MESSAGE: MBEDCRYPTO_LIBRARY=" ${MBEDCRYPTO_LIBRARY})
-  endif()
+	# check we have a mbedTLS version 2 or above(all functions are prefixed mbedtls_)
+	if(MBEDTLS_LIBRARY AND MBEDX509_LIBRARY AND MBEDCRYPTO_LIBRARY)
+		check_symbol_exists(mbedtls_ssl_init "mbedtls/ssl.h" MBEDTLS_V2)
+	  if(NOT MBEDTLS_V2)
+	    message ("MESSAGE: NO MBEDTLS_V2")
+	    message ("MESSAGE: MBEDTLS_LIBRARY=" ${MBEDTLS_LIBRARY})
+	    message ("MESSAGE: MBEDX509_LIBRARY=" ${MBEDX509_LIBRARY})
+	    message ("MESSAGE: MBEDCRYPTO_LIBRARY=" ${MBEDCRYPTO_LIBRARY})
+	  endif()
+
+	endif()
+
+	check_symbol_exists(mbedtls_ssl_conf_dtls_srtp_protection_profiles "mbedtls/ssl.h" DTLS_SRTP_AVAILABLE)
+
+	# Define the imported target for the three mbedtls libraries
+	foreach(targetname "mbedtls" "mbedx509" "mbedcrypto")
+		string(TOUPPER ${targetname} varprefix)
+		add_library(${targetname} SHARED IMPORTED)
+		if (WIN32)
+			set_target_properties(${targetname} PROPERTIES
+				INTERFACE_INCLUDE_DIRECTORIES "${${varprefix}_INCLUDE_DIRS}"
+				IMPORTED_IMPLIB "${${varprefix}_LIBRARY}"
+			)
+		else()
+			set_target_properties(${targetname} PROPERTIES
+				INTERFACE_INCLUDE_DIRECTORIES "${${varprefix}_INCLUDE_DIRS}"
+				IMPORTED_LOCATION "${${varprefix}_LIBRARY}"
+			)
+		endif()
+	endforeach()
+	unset(varprefix)
+
+	# MBEDTLS_LIBRARIES only needs to contain the name of the targets
+	set (MBEDTLS_LIBRARIES
+		mbedtls
+		mbedx509
+		mbedcrypto
+	)
 
 endif()
-
-check_symbol_exists(mbedtls_ssl_conf_dtls_srtp_protection_profiles "mbedtls/ssl.h" DTLS_SRTP_AVAILABLE)
-
-# Define the imported target for the three mbedtls libraries
-foreach(targetname "mbedtls" "mbedx509" "mbedcrypto")
-	string(TOUPPER ${targetname} varprefix)
-	add_library(${targetname} SHARED IMPORTED)
-	if (WIN32)
-		set_target_properties(${targetname} PROPERTIES
-			INTERFACE_INCLUDE_DIRECTORIES "${${varprefix}_INCLUDE_DIRS}"
-			IMPORTED_IMPLIB "${${varprefix}_LIBRARY}"
-		)
-	else()
-		set_target_properties(${targetname} PROPERTIES
-			INTERFACE_INCLUDE_DIRECTORIES "${${varprefix}_INCLUDE_DIRS}"
-			IMPORTED_LOCATION "${${varprefix}_LIBRARY}"
-		)
-	endif()
-endforeach()
-unset(varprefix)
-
-# MBEDTLS_LIBRARIES only needs to contain the name of the targets
-set (MBEDTLS_LIBRARIES
-	mbedtls
-	mbedx509
-	mbedcrypto
-)
-
 
 include(FindPackageHandleStandardArgs)
 find_package_handle_standard_args(MbedTLS

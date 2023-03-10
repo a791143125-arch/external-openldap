@@ -1,6 +1,6 @@
 ############################################################################
 # CMakeLists.txt
-# Copyright (C) 2010-2021  Belledonne Communications, Grenoble France
+# Copyright (C) 2010-2023  Belledonne Communications, Grenoble France
 #
 ############################################################################
 #
@@ -20,11 +20,11 @@
 #
 ############################################################################
 
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.12)
 
 project(OpenLDAP VERSION 2.6.1 LANGUAGES C)
 
-set(OPENLDAP_VERSION 20601) # TODO: compute this
+string(REPLACE "." "0" OPENLDAP_VERSION "${PROJECT_VERSION}")
 set(OPENLDAP_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
 set(OPENLDAP_VERSION_MINOR ${PROJECT_VERSION_MINOR})
 set(OPENLDAP_VERSION_PATCH X)
@@ -32,10 +32,7 @@ set(OPENLDAP_VERSION_PATCH X)
 set(OPENLDAP_SO_VERSION 2.0.200)
 set(OPENLDAP_SO_SOVERSION 2)
 
-option(ENABLE_SHARED "Build shared library." ON)
-
-if(ENABLE_SHARED)
-    set(BUILD_SHARED_LIBS ON)
+if(BUILD_SHARED_LIBS)
     if(WIN32)
         set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS TRUE)
     endif()
@@ -106,8 +103,4 @@ install(FILES
     ${CMAKE_CURRENT_BINARY_DIR}/OpenLDAPConfig.cmake
     ${CMAKE_CURRENT_BINARY_DIR}/OpenLDAPConfigVersion.cmake
     DESTINATION ${CONFIG_PACKAGE_LOCATION}
-)
-
-export(EXPORT OpenLDAPTargets
-    FILE "${CMAKE_CURRENT_BINARY_DIR}/OpenLDAPTargets.cmake"
 )

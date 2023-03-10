@@ -55,10 +55,10 @@ endif()
 target_include_directories(lber
     PUBLIC
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+        $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}>
         $<INSTALL_INTERFACE:include>
     PRIVATE
         .
-        ${PROJECT_BINARY_DIR}
 )
 
 add_compile_definitions(LBER_LIBRARY)
