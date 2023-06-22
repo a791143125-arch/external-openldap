@@ -103,7 +103,7 @@ set(LDAP_SOURCE_FILES
 
 add_library(ldap ${LDAP_SOURCE_FILES})
 target_link_libraries(ldap
-    PRIVATE Threads::Threads ${MBEDTLS_LIBRARIES}
+    PRIVATE Threads::Threads ${MbedTLS_TARGET}
     PUBLIC ${OPENLDAP_EXTRA_TARGETS}
 )
 
