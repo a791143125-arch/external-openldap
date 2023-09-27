@@ -107,6 +107,13 @@ target_link_libraries(ldap
     PUBLIC ${OPENLDAP_EXTRA_TARGETS}
 )
 
+if(ENABLE_MBEDTLS)
+    target_link_libraries(ldap PRIVATE ${MbedTLS_TARGET})
+endif()
+if(ENABLE_OPENSSL)
+    target_link_libraries(ldap PRIVATE OpenSSL::SSL)
+endif()
+
 if(APPLE)
     target_link_libraries(ldap PRIVATE resolv)
 elseif(WIN32)
