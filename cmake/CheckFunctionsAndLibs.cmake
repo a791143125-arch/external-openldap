@@ -304,7 +304,9 @@ if(NOT WIN32)
     set(SELECT_TYPE_ARG234 "(fd_set *)")
     set(SELECT_TYPE_ARG5 "(struct timeval *)")
     set(URANDOM_DEVICE "/dev/urandom")
-    set(LDAP_PF_INET6 1)
     set(LDAP_PF_LOCAL 1)
     set(LDAP_SYSLOG 1)
 endif()
+
+set(LDAP_PF_INET6 1)
+ 

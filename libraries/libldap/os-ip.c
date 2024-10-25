@@ -653,8 +653,9 @@ ldap_connect_to_host(LDAP *ld, Sockbuf *sb,
 	LDAP_MUTEX_UNLOCK(&ldap_int_resolv_mutex);
 
 	if ( err != 0 ) {
-		Debug1(LDAP_DEBUG_TRACE,
-			"ldap_connect_to_host: getaddrinfo failed: %s\n",
+		Debug2(LDAP_DEBUG_TRACE,
+			"ldap_connect_to_host: getaddrinfo() with ai_family=%i failed: %s\n",
+			ldap_int_inet4or6,
 			AC_GAI_STRERROR(err) );
 		return -1;
 	}
