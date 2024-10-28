@@ -165,6 +165,7 @@ LDAP_BEGIN_DECL
 #define LDAP_OPT_X_TLS_REQUIRE_SAN	0x601a
 #define LDAP_OPT_X_TLS_PROTOCOL_MAX	0x601b
 #define LDAP_OPT_X_TLS_PEER_CN		0x601c	/* Check CNs on this name */
+#define LDAP_OPT_X_TLS_RANDOM_FUNC  0x6020 /* Provide a randomness ldap_tls_random_provider_func_t function pointer*/
 
 #define LDAP_OPT_X_TLS_NEVER	0
 #define LDAP_OPT_X_TLS_HARD		1
@@ -225,6 +226,8 @@ LDAP_BEGIN_DECL
  */
 #define LDAP_OPT_SUCCESS	0
 #define	LDAP_OPT_ERROR		(-1)
+
+typedef int (*ldap_tls_random_provider_func_t)(void *buffer, int bytes);
 
 /* option on/off values */
 #define LDAP_OPT_ON		((void *) &ber_pvt_opt_on)

@@ -191,6 +191,7 @@ struct ldaptls {
 	struct berval	lt_cacert;
 	struct berval	lt_cert;
 	struct berval	lt_key;
+	ldap_tls_random_provider_func_t lt_randomfunc;
 };
 #endif
 
