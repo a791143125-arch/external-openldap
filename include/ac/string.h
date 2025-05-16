@@ -67,9 +67,9 @@ LDAP_F(char *) ldap_pvt_strtok LDAP_P(( char *str,
  */
 
 /* we don't want these declared for Windows or Mingw */
-#ifndef _WIN32
+#if (!defined(_WIN32) && !defined(ANDROID))
 int (strcasecmp)(const char*, const char*);
-int (strncasecmp)(const char*, const char*, long unsigned int);
+int (strncasecmp)(const char*, const char*, size_t);
 #endif
 
 #ifdef _MSC_VER
