@@ -590,7 +590,6 @@ ldap_pvt_tls_config( LDAP *ld, int option, const char *arg )
 	case LDAP_OPT_X_TLS_CERTFILE:
 	case LDAP_OPT_X_TLS_KEYFILE:
 	case LDAP_OPT_X_TLS_RANDOM_FILE:
-	case LDAP_OPT_X_TLS_RANDOM_FUNC:
 	case LDAP_OPT_X_TLS_CIPHER_SUITE:
 	case LDAP_OPT_X_TLS_DHFILE:
 	case LDAP_OPT_X_TLS_PEERKEY_HASH:
@@ -753,9 +752,6 @@ ldap_pvt_tls_get_option( LDAP *ld, int option, void *arg )
 	case LDAP_OPT_X_TLS_RANDOM_FILE:
 		*(char **)arg = lo->ldo_tls_randfile ?
 			LDAP_STRDUP( lo->ldo_tls_randfile ) : NULL;
-		break;
-	case LDAP_OPT_X_TLS_RANDOM_FUNC:
-		*(ldap_tls_random_provider_func_t*)arg = lo->ldo_tls_info.lt_randomfunc;
 		break;
 	case LDAP_OPT_X_TLS_SSL_CTX: {
 		void *retval = 0;
@@ -993,9 +989,6 @@ ldap_pvt_tls_set_option( LDAP *ld, int option, void *arg )
 			return -1;
 		if ( lo->ldo_tls_randfile ) LDAP_FREE (lo->ldo_tls_randfile );
 		lo->ldo_tls_randfile = (arg && *(char *)arg) ? LDAP_STRDUP( (char *) arg ) : NULL;
-		break;
-	case LDAP_OPT_X_TLS_RANDOM_FUNC:
-		lo->ldo_tls_info.lt_randomfunc = (ldap_tls_random_provider_func_t) arg;
 		break;
 	case LDAP_OPT_X_TLS_NEWCTX: {
 		int rc;

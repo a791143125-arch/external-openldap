@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2010-2022 Belledonne Communications SARL.
  *
- * This file is part of OpenLDAP
+ * This file is part of Liblinphone.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -89,12 +89,6 @@ tlsm_destroy( void )
 
 }
 
-static int custom_tls_rng_func(void *ctx, unsigned char* buffer, size_t len){
-	struct ldapoptions *lo = (struct ldapoptions*)ctx;
-	return lo->ldo_tls_info.lt_randomfunc(buffer, (int)len);
-}
-
-
 static tls_ctx *
 tlsm_ctx_new( struct ldapoptions *lo )
 {
@@ -105,25 +99,18 @@ tlsm_ctx_new( struct ldapoptions *lo )
 	if ( ctx ) {
 		int ret = 0;
 		ctx->refcount = 1;
-		mbedtls_ssl_config_init( &ctx->ssl_config );
-
-		if (lo->ldo_tls_info.lt_randomfunc){
-			mbedtls_ssl_conf_rng( &ctx->ssl_config, custom_tls_rng_func, lo);
-			Debug0(LDAP_DEBUG_ANY, "Mbedtls using custom entropy function");
-		}else{
-			mbedtls_entropy_init( &ctx->entropy );
-			mbedtls_ctr_drbg_init( &ctx->ctr_drbg );
-			if( ( ret = mbedtls_ctr_drbg_seed( &ctx->ctr_drbg, mbedtls_entropy_func, &ctx->entropy, NULL, 0 ) )   != 0 )
-			{
-				mbedtls_ctr_drbg_free( &ctx->ctr_drbg );
-				mbedtls_entropy_free( &ctx->entropy );
-				mbedtls_ssl_config_free(&ctx->ssl_config);
-				ber_memfree ( ctx );
-				Debug1(LDAP_DEBUG_ANY, "Mbedtls can't init ctr_drbg: [-0x%x]. Unable to create tls context", -ret);
-				return NULL;
-			}
-			mbedtls_ssl_conf_rng( &ctx->ssl_config, mbedtls_ctr_drbg_random, &ctx->ctr_drbg);
+		mbedtls_entropy_init( &ctx->entropy );
+		mbedtls_ctr_drbg_init( &ctx->ctr_drbg );
+		if( ( ret = mbedtls_ctr_drbg_seed( &ctx->ctr_drbg, mbedtls_entropy_func, &ctx->entropy, NULL, 0 ) )   != 0 )
+		{
+			mbedtls_ctr_drbg_free( &ctx->ctr_drbg );
+			mbedtls_entropy_free( &ctx->entropy );
+			ber_memfree ( ctx );
+			Debug1(LDAP_DEBUG_ANY, "Mbedtls can't init ctr_drbg: [-0x%x]. Unable to create tls context", -ret);
+			return NULL;
 		}
+		mbedtls_ssl_config_init( &ctx->ssl_config );
+		mbedtls_ssl_conf_rng( &ctx->ssl_config, mbedtls_ctr_drbg_random, &ctx->ctr_drbg);
 		mbedtls_x509_crt_init( &ctx->own_cert );
 		mbedtls_pk_init( &ctx->own_cert_key );
 		mbedtls_x509_crt_init( &ctx->ca_chain );
